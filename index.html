@@ -147,6 +147,20 @@
             margin-bottom: 12px;
         }
         #qr-output { background: #fff; padding: 15px; display: inline-block; border-radius: 10px; margin-top: 15px; }
+.btn-delete-x {
+    background: #ef4444;
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    width: 24px;
+    height: 24px;
+    font-weight: bold;
+    cursor: pointer;
+    margin-right: 8px;
+}
+.btn-delete-x:hover { background: #dc2626; }
+
+
     </style>
 </head>
 
@@ -264,7 +278,8 @@
         function createCardHTML(rec, index) {
             let detailsHTML = "";
             for (const [key, val] of Object.entries(rec.details)) {
-                detailsHTML += `<div><strong>${key.replace(/_/g, ' ')}:</strong> ${val}</div>`;            }
+                detailsHTML += `<div><strong>${key.replace(/_/g, ' ')}:</strong> ${val}</div>`;
+            }
             let imgsHTML = "";
             if (rec.images && rec.images.length > 0) {
                 imgsHTML = `<div class="img-links">` + rec.images.map((link, i) => `<a href="${link}" target="_blank">🖼️ صورة ${i+1}</a>`).join('') + `</div>`;
@@ -273,7 +288,10 @@
                 <div class="record-card">
                     <div class="record-header">
                         <span>🕒 ${rec.timestamp} | 👤 ${rec.employeeName}</span>
-                        <input type="checkbox" class="record-check" data-index="${index}">
+                        <div style="display:flex; align-items:center;">
+                            <input type="checkbox" class="record-check" data-index="${index}">
+                            <button class="btn-delete-x" title="حذف البيان" onclick="confirmAndDeleteRecord(${index})">✕</button>
+                        </div>
                     </div>
                     ${detailsHTML}
                     ${imgsHTML}
@@ -302,7 +320,7 @@
             document.getElementById('frz-out-list').innerHTML = frzOut || "لا توجد سجلات تسليم";
         }
 
-              function selectAllVisible() {
+        function selectAllVisible() {
             const activeSection = document.querySelector('.section.active');
             const boxes = activeSection.querySelectorAll('.record-check');
             const allChecked = Array.from(boxes).every(b => b.checked);
@@ -391,5 +409,6 @@
             ).catch(err => alert("⚠️ تعذر فتح الكاميرا. تأكد من منح صلاحية الكاميرا للمتصفح أو تشغيل الصفحة عبر HTTPS."));
         }
     </script>
+    <script src="delete-handler.js"></script>
 </body>
 </html>
