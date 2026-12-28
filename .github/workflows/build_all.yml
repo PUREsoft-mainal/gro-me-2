@@ -1,0 +1,89 @@
+name: Build Admin App (EXE, Linux, APK, AAB)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  # 1. بناء نسخة ويندوز (EXE) ونسخة لينكس (AppImage)
+  build-desktop:
+    runs-on: ubuntu-latest
+    steps:
+      - name: تحميل ملفات المستودع
+        uses: actions/checkout@v4
+
+      - name: تجهيز Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: تثبيت المكتبات وبناء EXE و AppImage
+        run: |
+          npm install
+          npm run build-win
+          npm run build-linux
+
+      - name: رفع ملف Windows EXE
+        uses: actions/upload-artifact@v4
+        with:
+          name: Windows-EXE
+          path: dist/*.exe
+
+      - name: رفع ملف Linux AppImage
+        uses: actions/upload-artifact@v4
+        with:
+          name: Linux-AppImage
+          path: dist/*.AppImage
+
+  # 2. بناء نسخة الأندرويد واللاب توب (APK & AAB الموقعة)
+  build-android:
+    runs-on: ubuntu-latest
+    steps:
+      - name: تحميل ملفات المستودع
+        uses: actions/checkout@v4
+
+      - name: تجهيز Node.js و Java 17
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: تجميع وتوقيع APK و AAB
+        run: |
+          npm install
+          npx cap init "The HONOR Admin" "com.thehonor.admin" --web-dir=www
+          npx cap add android
+          cp honor_master.jks android/app/
+          cat << 'EOF' >> android/app/build.gradle
+          android {
+              signingConfigs {
+                  release {
+                      storeFile file('honor_master.jks')
+                      storePassword 'Honor2026Pass'
+                      keyAlias 'honor_key'
+                      keyPassword 'Honor2026Pass'
+                  }
+              }
+              buildTypes {
+                  release {
+                      signingConfig signingConfigs.release
+                  }
+              }
+          }
+          EOF
+          cd android
+          ./gradlew assembleRelease bundleRelease
+
+      - name: رفع ملف Android APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Admin-Signed-APK
+          path: android/app/build/outputs/apk/release/app-release.apk
+
+      - name: رفع ملف Android AAB
+        uses: actions/upload-artifact@v4
+        with:
+          name: Admin-Signed-AAB
+          path: android/app/build/outputs/bundle/release/app-release.aab
