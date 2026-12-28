@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة تحكم الإدارة - The HONOR</title>
+    <link rel="icon" href="data:,">
+    <!-- مكتبات التصدير والطباعة والـ QR الصحيحة -->
+    <script src="https://cloudflare.com"></script>
+    <script src="https://cloudflare.com"></script>
+    <script src="https://cloudflare.com"></script>
+    <script src="https://unpkg.com"></script>
+    <style>
+        :root {
+            --bg-dark: #070b19;
+            --card-bg: #0f172a;
+            --gold: #ffd700;
+            --gold-dark: #b8860b;
+            --neon-glow: 0 0 12px rgba(255, 215, 0, 0.7), 0 0 25px rgba(0, 240, 255, 0.4);
+            --cyan-neon: #00f0ff;
+        }
+        body {
+            background-color: var(--bg-dark);
+            color: #fff;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--card-bg);
+            border: 1px solid var(--gold);
+            box-shadow: var(--neon-glow);
+            padding: 15px 25px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        h1, h2, h3 {
+            color: var(--gold);
+            text-shadow: 0 0 8px rgba(255, 215, 0, 0.5);
+            margin: 0;
+        }
+        .tabs { display: flex; gap: 12px; margin-bottom: 20px; flex-wrap: wrap; }
+        .tab-btn, .btn-royal {
+            padding: 12px 20px;
+            background: var(--card-bg);
+            color: var(--gold);
+            border: 1px solid var(--gold-dark);
+            border-radius: 10px;
+            font-weight: bold;
+            font-size: 15px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .tab-btn.active, .btn-royal {
+            background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+            color: #000;
+            box-shadow: var(--neon-glow);
+        }
+        .btn-royal:active { transform: scale(0.97); }
+        .toolbar {
+            display: flex;
+            gap: 10px;
+            background: #1e293b;
+            padding: 12px 20px;
+            border-radius: 12px;
+            border-right: 4px solid var(--cyan-neon);
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        .btn-tool {
+            padding: 8px 15px;
+            background: var(--card-bg);
+            color: var(--cyan-neon);
+            border: 1px solid var(--cyan-neon);
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .btn-tool:hover {
+            background: var(--cyan-neon);
+            color: #000;
+            box-shadow: 0 0 10px var(--cyan-neon);
+        }
+        .section { display: none; }
+        .section.active { display: block; }
+        .split-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        @media (max-width: 900px) { .split-grid { grid-template-columns: 1fr; } }
+        .panel {
+            background: var(--card-bg);
+            border: 1px solid var(--gold);
+            box-shadow: var(--neon-glow);
+            border-radius: 15px;
+            padding: 20px;
+            min-height: 400px;
+        }
+        .panel h2 {
+            text-align: center;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--gold-dark);
+            margin-bottom: 15px;
+        }
+        .record-card {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-right: 4px solid var(--gold);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 12px;
+        }
+        .record-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #334155;
+            padding-bottom: 8px;
+            margin-bottom: 10px;
+            font-size: 13px;
+            color: var(--cyan-neon);
+        }
+        .record-check { width: 20px; height: 20px; accent-color: var(--gold); cursor: pointer; }
+        .img-links a {
+            display: inline-block;
+            background: var(--bg-dark);
+            color: var(--gold);
+            padding: 5px 10px;
+            border-radius: 6px;
+            border: 1px solid var(--gold-dark);
+            text-decoration: none;
+            font-size: 13px;
+            margin: 5px 5px 0 0;
+        }
+        input {
+            padding: 12px;
+            background: #1e293b;
+            border: 1px solid var(--gold-dark);
+            border-radius: 8px;
+            color: #fff;
+            font-size: 15px;
+            width: 100%;
+            box-sizing: border-box;
+            margin-bottom: 12px;
+        }
+        #qr-output { background: #fff; padding: 15px; display: inline-block; border-radius: 10px; margin-top: 15px; }
+    </style>
+</head>
+
+<body>
+
+    <div class="header">
+        <h1>لوحة الإدارة المركزية - The HONOR</h1>
+        <button class="btn-royal" onclick="loadData()">🔄 تحديث البيانات الآن</button>
+    </div>
+
+    <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('security', this)">قسم الأمن (وارد / صادر)</button>
+        <button class="tab-btn" onclick="switchTab('production', this)">قسم الإنتاج</button>
+        <button class="tab-btn" onclick="switchTab('freezing', this)">قسم التجميد (استلام / تسليم)</button>
+        <button class="tab-btn" onclick="switchTab('qr-tools', this)">إنشاء وقراءة QR</button>
+    </div>
+
+    <div class="toolbar" id="export-toolbar">
+        <span style="color:var(--gold); font-weight:bold;">المستندات المحددة:</span>
+        <button class="btn-tool" onclick="selectAllVisible()">☑️ تحديد الكل</button>
+        <button class="btn-tool" onclick="exportSelected('pdf')">📄 حفظ كـ PDF</button>
+        <button class="btn-tool" onclick="exportSelected('image')">🖼️ حفظ كصورة</button>
+        <button class="btn-tool" onclick="exportSelected('word')">📝 حفظ كمستند Word</button>
+        <button class="btn-tool" onclick="exportSelected('print')">🖨️ طباعة مباشرة</button>
+    </div>
+
+    <!-- قسم الأمن: نصف وارد ونصف صادر -->
+    <div id="security" class="section active">
+        <div class="split-grid">
+            <div class="panel">
+                <h2>📥 حركة الوارد (الأمن)</h2>
+                <div id="sec-in-list">جاري التحميل...</div>
+            </div>
+            <div class="panel">
+                <h2>📤 حركة الصادر (الأمن)</h2>
+                <div id="sec-out-list">جاري التحميل...</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- قسم الإنتاج: صفحة واحدة -->
+    <div id="production" class="section">
+        <div class="panel">
+            <h2>🏭 تقارير قسم الإنتاج</h2>
+            <div id="prod-list">جاري التحميل...</div>
+        </div>
+    </div>
+
+    <!-- قسم التجميد: نصف استلام ونصف تسليم -->
+    <div id="freezing" class="section">
+        <div class="split-grid">
+            <div class="panel">
+                <h2>❄️ استلام التجميد</h2>
+                <div id="frz-in-list">جاري التحميل...</div>
+            </div>
+            <div class="panel">
+                <h2>🚚 تسليم التجميد</h2>
+                <div id="frz-out-list">جاري التحميل...</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- قسم إنشاء وقراءة QR -->
+    <div id="qr-tools" class="section">
+        <div class="split-grid">
+            <div class="panel" style="text-align:center;">
+                <h2>إنشاء وطباعة رمز QR</h2>
+                <input type="text" id="qr-text" placeholder="اكتب النص، رقم التشغيلة، أو كود الموظف...">
+                <button class="btn-royal" onclick="generateQR()">توليد الرمز</button>
+                <br>
+                <div id="qr-output" style="display:none;"></div>
+                <br>
+                <button class="btn-tool" id="print-qr-btn" style="display:none; margin-top:15px;" onclick="printQR()">🖨️ طباعة رمز QR</button>
+            </div>
+            <div class="panel" style="text-align:center;">
+                <h2>قراءة رمز QR بالكاميرا</h2>
+                <button class="btn-royal" onclick="startQRScanner()">📷 تشغيل الكاميرا للقراءة</button>
+                <div id="qr-reader" style="width:100%; margin-top:15px;"></div>
+                <div id="qr-scan-result" style="margin-top:15px; color:var(--cyan-neon); font-size:18px; font-weight:bold;"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="print-staging" style="display:none; background:#fff; color:#000; padding:30px; direction:rtl; font-family:Arial;"></div>
+
+    <script>
+        const GOOGLE_SCRIPT_URL = "https://google.com";
+        let allRecords = [];
+
+        window.onload = () => loadData();
+
+        function switchTab(tabId, btn) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            btn.classList.add('active');
+            document.getElementById('export-toolbar').style.display = (tabId === 'qr-tools') ? 'none' : 'flex';
+        }
+
+        async function loadData() {
+            try {
+                const res = await fetch(GOOGLE_SCRIPT_URL);
+                allRecords = await res.json();
+                renderRecords();
+            } catch (e) {
+                alert("❌ تعذر جلب البيانات. تأكد من تحديث النشر (New Version) في Google Apps Script.");
+            }
+        }
+
+        function createCardHTML(rec, index) {
+            let detailsHTML = "";
+            for (const [key, val] of Object.entries(rec.details)) {
+                detailsHTML += `<div><strong>${key.replace('_', ' ')}:</strong> ${val}</div>`;
+            }
+            let imgsHTML = "";
+            if (rec.images && rec.images.length > 0) {
+                imgsHTML = `<div class="img-links">` + rec.images.map((link, i) => `<a href="${link}" target="_blank">🖼️ صورة ${i+1}</a>`).join('') + `</div>`;
+            }
+            return `
+                <div class="record-card">
+                    <div class="record-header">
+                        <span>🕒 ${rec.timestamp} | 👤 ${rec.employeeName}</span>
+                        <input type="checkbox" class="record-check" data-index="${index}">
+                    </div>
+                    ${detailsHTML}
+                    ${imgsHTML}
+                </div>
+            `;
+        }
+
+        function renderRecords() {
+            let secIn = "", secOut = "", prod = "", frzIn = "", frzOut = "";
+            allRecords.forEach((rec, idx) => {
+                const card = createCardHTML(rec, idx);
+                if (rec.department === 'الأمن') {
+                    if (rec.details["نوع_الحركة"] === 'صادر') secOut += card;
+                    else secIn += card;
+                } else if (rec.department === 'الإنتاج') {
+                    prod += card;
+                } else if (rec.department === 'التجميد') {
+                    if (rec.details["نوع_الحركة"] === 'تسليم') frzOut += card;
+                    else frzIn += card;
+                }
+            });
+            document.getElementById('sec-in-list').innerHTML = secIn || "لا توجد سجلات وارد";
+            document.getElementById('sec-out-list').innerHTML = secOut || "لا توجد سجلات صادر";
+            document.getElementById('prod-list').innerHTML = prod || "لا توجد سجلات إنتاج";
+            document.getElementById('frz-in-list').innerHTML = frzIn || "لا توجد سجلات استلام";
+            document.getElementById('frz-out-list').innerHTML = frzOut || "لا توجد سجلات تسليم";
+        }
+
+              function selectAllVisible() {
+            const activeSection = document.querySelector('.section.active');
+            const boxes = activeSection.querySelectorAll('.record-check');
+            const allChecked = Array.from(boxes).every(b => b.checked);
+            boxes.forEach(b => b.checked = !allChecked);
+        }
+
+        async function exportSelected(type) {
+            const checked = document.querySelectorAll('.record-check:checked');
+            if (checked.length === 0) {
+                alert("⚠️ يرجى تحديد سجل واحد أو أكثر من المربعات أولاً.");
+                return;
+            }
+
+            let reportHTML = `<h2 style="text-align:center; border-bottom:2px solid #000; padding-bottom:10px;">تقرير بيانات المصنع - The HONOR</h2>`;
+            checked.forEach(box => {
+                const rec = allRecords[box.getAttribute('data-index')];
+                reportHTML += `<div style="border:1px solid #333; padding:12px; margin-bottom:12px; border-radius:6px;">
+                    <p style="margin:0 0 8px; background:#f1f5f9; padding:6px;"><strong>القسم:</strong> ${rec.department} | <strong>التاريخ والوقت:</strong> ${rec.timestamp} | <strong>المسؤول:</strong> ${rec.employeeName}</p>`;
+                for (const [k, v] of Object.entries(rec.details)) {
+                    reportHTML += `<p style="margin:4px 0;"><strong>${k.replace('_', ' ')}:</strong> ${v}</p>`;
+                }
+                if (rec.images.length > 0) {
+                    reportHTML += `<p style="font-size:12px; color:#555;">المرفقات: ${rec.images.length} صورة محفوظة على السحابة</p>`;
+                }
+                reportHTML += `</div>`;
+            });
+
+            const staging = document.getElementById('print-staging');
+            staging.innerHTML = reportHTML;
+            staging.style.display = 'block';
+
+            if (type === 'pdf') {
+                await html2pdf().from(staging).save(`تقرير_المصنع_${Date.now()}.pdf`);
+            } else if (type === 'image') {
+                const canvas = await html2canvas(staging);
+                const link = document.createElement('a');
+                link.download = `تقرير_المصنع_${Date.now()}.png`;
+                link.href = canvas.toDataURL();
+                link.click();
+            } else if (type === 'word') {
+                const blob = new Blob(['\ufeff', staging.innerHTML], { type: 'application/msword' });
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = `تقرير_المصنع_${Date.now()}.doc`;
+                link.click();
+            } else if (type === 'print') {
+                const win = window.open('', '', 'width=900,height=700');
+                win.document.write(`<html dir="rtl"><head><title>طباعة التقرير</title></head><body>${reportHTML}</body></html>`);
+                win.document.close();
+                win.print();
+            }
+            staging.style.display = 'none';
+        }
+
+        function generateQR() {
+            const text = document.getElementById('qr-text').value.trim();
+            if (!text) return alert("⚠️ اكتب النص أو الكود أولاً.");
+            const out = document.getElementById('qr-output');
+            out.innerHTML = "";
+            out.style.display = "inline-block";
+            new QRCode(out, { text: text, width: 200, height: 200 });
+            document.getElementById('print-qr-btn').style.display = "inline-block";
+        }
+
+        function printQR() {
+            const qrHTML = document.getElementById('qr-output').innerHTML;
+            const text = document.getElementById('qr-text').value;
+            const win = window.open('', '', 'width=500,height=500');
+            win.document.write(`<div style="text-align:center; padding-top:40px; font-family:Arial;">${qrHTML}<h3>${text}</h3></div>`);
+            win.document.close();
+            win.print();
+        }
+
+        function startQRScanner() {
+            const html5QrCode = new Html5Qrcode("qr-reader");
+            html5QrCode.start({ facingMode: "environment" }, { fps: 10, qrbox: 250 },
+                (decodedText) => {
+                    document.getElementById('qr-scan-result').innerText = "✅ تم قراءة الكود: " + decodedText;
+                    html5QrCode.stop();
+                }
+            ).catch(err => alert("⚠️ تعذر فتح الكاميرا. تأكد من منح صلاحية الكاميرا للمتصفح."));
+        }
+    </script>
+</body>
+</html>
