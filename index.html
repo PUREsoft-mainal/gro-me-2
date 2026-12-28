@@ -249,7 +249,12 @@
         async function loadData() {
             try {
                 const res = await fetch(GOOGLE_SCRIPT_URL);
-                allRecords = await res.json();
+                const data = await res.json();
+                if (!Array.isArray(data)) {
+                    alert("❌ خطأ من السكريبت: " + (data.error || "تنسيق غير صحيح"));
+                    return;
+                }
+                allRecords = data;
                 renderRecords();
             } catch (e) {
                 alert("❌ تعذر جلب البيانات. تأكد من تحديث النشر (New Version) في Google Apps Script.");
@@ -259,8 +264,7 @@
         function createCardHTML(rec, index) {
             let detailsHTML = "";
             for (const [key, val] of Object.entries(rec.details)) {
-                detailsHTML += `<div><strong>${key.replace('_', ' ')}:</strong> ${val}</div>`;
-            }
+                detailsHTML += `<div><strong>${key.replace(/_/g, ' ')}:</strong> ${val}</div>`;            }
             let imgsHTML = "";
             if (rec.images && rec.images.length > 0) {
                 imgsHTML = `<div class="img-links">` + rec.images.map((link, i) => `<a href="${link}" target="_blank">🖼️ صورة ${i+1}</a>`).join('') + `</div>`;
@@ -318,7 +322,7 @@
                 reportHTML += `<div style="border:1px solid #333; padding:12px; margin-bottom:12px; border-radius:6px;">
                     <p style="margin:0 0 8px; background:#f1f5f9; padding:6px;"><strong>القسم:</strong> ${rec.department} | <strong>التاريخ والوقت:</strong> ${rec.timestamp} | <strong>المسؤول:</strong> ${rec.employeeName}</p>`;
                 for (const [k, v] of Object.entries(rec.details)) {
-                    reportHTML += `<p style="margin:4px 0;"><strong>${k.replace('_', ' ')}:</strong> ${v}</p>`;
+                    reportHTML += `<p style="margin:4px 0;"><strong>${k.replace(/_/g, ' ')}:</strong> ${v}</p>`;
                 }
                 if (rec.images.length > 0) {
                     reportHTML += `<p style="font-size:12px; color:#555;">المرفقات: ${rec.images.length} صورة محفوظة على السحابة</p>`;
@@ -373,14 +377,18 @@
             win.print();
         }
 
+        let html5QrCode = null;
         function startQRScanner() {
-            const html5QrCode = new Html5Qrcode("qr-reader");
+            if (html5QrCode && html5QrCode.isScanning) {
+                return;
+            }
+            html5QrCode = new Html5Qrcode("qr-reader");
             html5QrCode.start({ facingMode: "environment" }, { fps: 10, qrbox: 250 },
                 (decodedText) => {
                     document.getElementById('qr-scan-result').innerText = "✅ تم قراءة الكود: " + decodedText;
-                    html5QrCode.stop();
+                    html5QrCode.stop().then(() => html5QrCode.clear());
                 }
-            ).catch(err => alert("⚠️ تعذر فتح الكاميرا. تأكد من منح صلاحية الكاميرا للمتصفح."));
+            ).catch(err => alert("⚠️ تعذر فتح الكاميرا. تأكد من منح صلاحية الكاميرا للمتصفح أو تشغيل الصفحة عبر HTTPS."));
         }
     </script>
 </body>
