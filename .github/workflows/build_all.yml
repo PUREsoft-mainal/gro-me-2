@@ -4,8 +4,31 @@ on:
   workflow_dispatch:
 
 jobs:
-  # 1. بناء نسخة ويندوز (EXE) ونسخة لينكس (AppImage)
-  build-desktop:
+  # 1. بناء نسخة ويندوز (EXE) على سيرفر ويندوز رسمي
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: تحميل ملفات المستودع
+        uses: actions/checkout@v4
+
+      - name: تجهيز Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: تثبيت المكتبات وبناء Windows EXE
+        run: |
+          npm install
+          npm run build-win
+
+      - name: رفع ملف Windows EXE
+        uses: actions/upload-artifact@v4
+        with:
+          name: Windows-EXE
+          path: dist/*.exe
+
+  # 2. بناء نسخة لينكس (AppImage) على سيرفر أوبونتو
+  build-linux:
     runs-on: ubuntu-latest
     steps:
       - name: تحميل ملفات المستودع
@@ -16,23 +39,17 @@ jobs:
         with:
           node-version: 20
 
-      - name: تثبيت المكتبات وبناء EXE و AppImage
+      - name: تثبيت المكتبات وبناء Linux AppImage
         run: |
           npm install
-          npm run build-win
           npm run build-linux
-
-      - name: رفع ملف Windows EXE
-        uses: actions/upload-artifact@v4
-        with:
-          name: Windows-EXE
-          path: dist/*.exe
 
       - name: رفع ملف Linux AppImage
         uses: actions/upload-artifact@v4
         with:
           name: Linux-AppImage
           path: dist/*.AppImage
+
 
   # 2. بناء نسخة الأندرويد واللاب توب (APK & AAB الموقعة)
   build-android:
